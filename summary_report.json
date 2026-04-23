@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-04-22T14:09:45.786Z",
+  "total_requests": 3321,
+  "signup": {
+    "success": 59,
+    "failed": 3262,
+    "avg_ms": "1885.35",
+    "p95_ms": "16042.20"
+  },
+  "apply": {
+    "success": 0,
+    "failed": 0,
+    "avg_ms": "0.00",
+    "p95_ms": "0.00"
+  },
+  "overall": {
+    "error_rate_pct": "98.19%",
+    "p95_duration_ms": "16042.20",
+    "p99_duration_ms": "-",
+    "max_duration_ms": "30013.52"
+  }
+}
