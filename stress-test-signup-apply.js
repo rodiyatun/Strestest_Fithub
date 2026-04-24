@@ -13,10 +13,10 @@ const applyTrend     = new Trend('apply_response_ms');
 
 // ─── Kalkulasi Skenario ───────────────────────────────────────────────────────
 // Asumsi: 3000–4000 kandidat/bulan
-// Hari kerja       : ~22 hari/bulan
-// Kandidat/hari    : ~3500 / 22 = ~160 kandidat/hari
-// Jam aktif        : 8 jam/hari
-// Normal rate      : 160 / (8 * 3600) ≈ 0.006 req/s → ~1 req per 3 menit
+// Hari kerja       : ~22 hari/bulan//Takeout karena kandidat tdk ada batasan hari libur= 30 hari
+// Kandidat/hari    : ~3500 / 30 = ~117 kandidat/hari
+// Jam aktif        : 8 jam/hari/24 Jam
+// Normal rate      : 160 / (8 * 3600) ≈ 0.006 req/s → ~1 req per 3 menit/ 117/ (24*3600) ≈ 0.00135 req/s → ~1 req per 12 menit
 // Peak (10x normal): ~0.06 req/s → ~1 req per 17 detik
 // Stress (3x peak) : ~0.18 req/s → simulasi lonjakan event/walk-in
 
@@ -24,15 +24,15 @@ export const options = {
   scenarios: {
 
     // Skenario 1: Normal Load — kondisi harian biasa
-    normal_load: {
-      executor: 'constant-arrival-rate',
-      rate: 2,
-      timeUnit: '1s',
-      duration: '1m',
-      preAllocatedVUs: 10,
-      maxVUs: 20,
-      tags: { scenario: 'normal' },
-    },
+    normal_load_dev: {
+  executor: 'constant-arrival-rate',
+  rate: 1,
+  timeUnit: '10s',
+  duration: '1m',
+  preAllocatedVUs: 5,
+  maxVUs: 10,
+  tags: { scenario: 'normal_dev' },
+},
 
     // Skenario 2: Peak Load — jam sibuk (pagi, buka lowongan baru)
     peak_load: {
@@ -40,27 +40,31 @@ export const options = {
       startRate: 2,
       timeUnit: '1s',
       stages: [
-        { target: 5,  duration: '30s' },
-        { target: 10, duration: '1m'  },
-        { target: 5,  duration: '30s' },
-        { target: 0,  duration: '30s' },
+        { target: 2,  duration: '30s' },
+        { target: 3, duration: '1m'  },
+        { target: 2,  duration: '30s' },
+        { target: 1,  duration: '30s' },
       ],
-      preAllocatedVUs: 20,
-      maxVUs: 50,
+      preAllocatedVUs: 5,
+      maxVUs: 10,
       startTime: '1m30s',
       tags: { scenario: 'peak' },
     },
 
     // Skenario 3: Stress Test — lonjakan ekstrem (event walk-in, job fair)
     stress_test: {
-      executor: 'ramping-vus',
+      executor: 'ramping-arrival-rate',
+      startRate: 1,
+      timeUnit: '3s', 
       stages: [
-        { target: 10,  duration: '30s' },
-        { target: 50,  duration: '1m'  },
-        { target: 100, duration: '1m'  },
-        { target: 50,  duration: '30s' },
-        { target: 0,   duration: '30s' },
+        { target: 2,  duration: '30s' },
+        { target: 3,  duration: '1m'  },
+        { target: 2, duration: '30s'  },
+        { target: 1,  duration: '30s' },
+        
       ],
+      preAllocatedVUs:5,
+      maxVUs:10,
       startTime: '4m',
       tags: { scenario: 'stress' },
     },
@@ -95,8 +99,8 @@ function generateCandidate() {
   const uid    = `${ts}_${rand}`;
 
   return {
-    full_name:                     `Thomas Santoso ${uid}`,
-    email:                         `thomas_${uid}@yopmail.com`,
+    full_name:                     `stresstest ${uid}`,
+    email:                         `stresstest_${uid}@yopmail.com`,
     phone:                         `0872141${String(rand).padStart(5, '0')}`,
     gender:                        'Male',
     date_of_birth:                 '2003-01-09',
